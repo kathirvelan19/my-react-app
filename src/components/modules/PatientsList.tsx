@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useApp } from '../../contexts/AppContext';
-import { Search, Filter, Users, AlertCircle } from 'lucide-react';
-import { patients } from '../../data/mockData';
+import { Search, Filter, Users, AlertCircle, Bell, TrendingDown } from 'lucide-react';
+import { patients, adherenceData } from '../../data/mockData';
 
 const PatientsList: React.FC = () => {
   const { auditLog } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [showAdherence, setShowAdherence] = useState(false);
 
   React.useEffect(() => {
     auditLog('VIEW_PATIENTS_LIST', 'Patients Module', 'Accessed patient management list');
@@ -63,9 +64,96 @@ const PatientsList: React.FC = () => {
               <option value="critical">Critical</option>
               <option value="recovered">Recovered</option>
             </select>
+            <button
+              onClick={() => setShowAdherence(!showAdherence)}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                showAdherence 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              Adherence View
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Patient Adherence Dashboard */}
+      {showAdherence && (
+        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+          <div className="flex items-center mb-4">
+            <Bell className="w-5 h-5 text-orange-600 mr-2" />
+            <h3 className="text-lg font-semibold text-gray-900">
+              Patient Medication Adherence Monitoring
+            </h3>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+            {adherenceData.map((patient, index) => (
+              <div
+                key={index}
+                className={`p-4 rounded-lg border-l-4 ${
+                  patient.adherence >= 95 ? 'bg-green-50 border-green-500' :
+                  patient.adherence >= 85 ? 'bg-yellow-50 border-yellow-500' :
+                  'bg-red-50 border-red-500'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-gray-900">{patient.patient}</h4>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    patient.adherence >= 95 ? 'bg-green-100 text-green-800' :
+                    patient.adherence >= 85 ? 'bg-yellow-100 text-yellow-800' :
+                    'bg-red-100 text-red-800'
+                  }`}>
+                    {patient.adherence}%
+                  </span>
+                </div>
+                
+                <div className="text-sm text-gray-600 space-y-1">
+                  <div>Missed: {patient.missedDoses}/{patient.totalDoses} doses</div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className={`h-2 rounded-full ${
+                        patient.adherence >= 95 ? 'bg-green-500' :
+                        patient.adherence >= 85 ? 'bg-yellow-500' : 'bg-red-500'
+                      }`}
+                      style={{ width: `${patient.adherence}%` }}
+                    ></div>
+                  </div>
+                </div>
+                
+                {patient.adherence < 85 && (
+                  <div className="mt-2 flex items-center text-red-600 text-xs">
+                    <TrendingDown className="w-3 h-3 mr-1" />
+                    <span>Requires intervention</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="text-center p-4 bg-green-50 rounded-lg">
+              <div className="text-2xl font-bold text-green-600">
+                {adherenceData.filter(p => p.adherence >= 95).length}
+              </div>
+              <div className="text-sm text-gray-600">Excellent Adherence (≥95%)</div>
+            </div>
+            <div className="text-center p-4 bg-yellow-50 rounded-lg">
+              <div className="text-2xl font-bold text-yellow-600">
+                {adherenceData.filter(p => p.adherence >= 85 && p.adherence < 95).length}
+              </div>
+              <div className="text-sm text-gray-600">Good Adherence (85-94%)</div>
+            </div>
+            <div className="text-center p-4 bg-red-50 rounded-lg">
+              <div className="text-2xl font-bold text-red-600">
+                {adherenceData.filter(p => p.adherence < 85).length}
+              </div>
+              <div className="text-sm text-gray-600">Poor Adherence (<85%)</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Patient Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">

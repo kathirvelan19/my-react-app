@@ -6,13 +6,17 @@ import {
   Clock, 
   CheckCircle, 
   AlertCircle,
-  Send 
+  Send,
+  Bell,
+  Calendar,
+  Pill as PillIcon
 } from 'lucide-react';
-import { patientMessages } from '../../data/mockData';
+import { patientMessages, patientReminders } from '../../data/mockData';
 
 const PatientDashboard: React.FC = () => {
   const { auditLog } = useApp();
   const [newMessage, setNewMessage] = useState('');
+  const [reminderFilter, setReminderFilter] = useState<string>('all');
 
   React.useEffect(() => {
     auditLog('VIEW_PATIENT_PORTAL', 'Patient Dashboard', 'Accessed patient portal');
@@ -24,6 +28,17 @@ const PatientDashboard: React.FC = () => {
       setNewMessage('');
     }
   };
+
+  const handleReminderAction = (reminderId: string, action: string) => {
+    auditLog('REMINDER_ACTION', `Reminder ${reminderId}`, `Patient ${action} reminder`);
+  };
+
+  const filteredReminders = patientReminders.filter(reminder => {
+    if (reminderFilter === 'all') return true;
+    if (reminderFilter === 'pending') return reminder.status === 'pending';
+    if (reminderFilter === 'completed') return reminder.status === 'completed';
+    return reminder.type === reminderFilter;
+  });
 
   const infectionHistory = [
     {
@@ -73,6 +88,119 @@ const PatientDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Patient Reminders & Adherence */}
+        <div className="lg:col-span-2 bg-white rounded-lg shadow-sm p-6 mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center">
+              <Bell className="w-5 h-5 text-orange-600 mr-2" />
+              <h3 className="text-lg font-semibold text-gray-900">My Reminders & Follow-ups</h3>
+            </div>
+            <div className="flex items-center space-x-2">
+              <select
+                value={reminderFilter}
+                onChange={(e) => setReminderFilter(e.target.value)}
+                className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              >
+                <option value="all">All Reminders</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="medication">Medications</option>
+                <option value="lab_visit">Lab Visits</option>
+                <option value="checkup">Check-ups</option>
+              </select>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredReminders.map((reminder) => (
+              <div
+                key={reminder.id}
+                className={`p-4 rounded-lg border-l-4 ${
+                  reminder.priority === 'high' 
+                    ? 'bg-red-50 border-red-500' 
+                    : reminder.priority === 'medium'
+                    ? 'bg-yellow-50 border-yellow-500'
+                    : 'bg-blue-50 border-blue-500'
+                } ${reminder.status === 'completed' ? 'opacity-60' : ''}`}
+              >
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center">
+                    {reminder.type === 'medication' ? (
+                      <PillIcon className="w-5 h-5 text-blue-600 mr-2" />
+                    ) : reminder.type === 'lab_visit' ? (
+                      <FileText className="w-5 h-5 text-green-600 mr-2" />
+                    ) : (
+                      <Calendar className="w-5 h-5 text-purple-600 mr-2" />
+                    )}
+                    <div>
+                      <h4 className="font-medium text-gray-900">{reminder.title}</h4>
+                      <p className="text-sm text-gray-600">{reminder.message}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      reminder.status === 'completed' 
+                        ? 'bg-green-100 text-green-800' 
+                        : reminder.priority === 'high'
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {reminder.status === 'completed' ? 'COMPLETED' : reminder.priority.toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="text-xs text-gray-500 mb-3">
+                  Due: {new Date(reminder.dueTime).toLocaleString()}
+                </div>
+                
+                {reminder.status === 'pending' && (
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handleReminderAction(reminder.id, 'completed')}
+                      className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 transition-colors"
+                    >
+                      Mark Complete
+                    </button>
+                    <button
+                      onClick={() => handleReminderAction(reminder.id, 'snoozed')}
+                      className="bg-gray-600 text-white px-3 py-1 rounded text-xs hover:bg-gray-700 transition-colors"
+                    >
+                      Snooze 1hr
+                    </button>
+                  </div>
+                )}
+                
+                {reminder.status === 'completed' && (
+                  <div className="flex items-center text-green-600 text-sm">
+                    <CheckCircle className="w-4 h-4 mr-1" />
+                    <span>Completed</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          
+          {/* Adherence Summary */}
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <h4 className="font-medium text-gray-900 mb-3">My Medication Adherence</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="text-center p-3 bg-green-50 rounded-lg">
+                <div className="text-2xl font-bold text-green-600">95%</div>
+                <div className="text-sm text-gray-600">Overall Adherence</div>
+              </div>
+              <div className="text-center p-3 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">2</div>
+                <div className="text-sm text-gray-600">Missed Doses (Last 30 days)</div>
+              </div>
+              <div className="text-center p-3 bg-purple-50 rounded-lg">
+                <div className="text-2xl font-bold text-purple-600">38</div>
+                <div className="text-sm text-gray-600">Total Doses Taken</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Infection History */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center mb-4">

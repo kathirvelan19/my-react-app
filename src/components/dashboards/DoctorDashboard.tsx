@@ -14,7 +14,8 @@ import {
   labResults, 
   infectionTrendsData, 
   antibioticResistanceData,
-  wardData 
+  wardData,
+  overuseAlerts
 } from '../../data/mockData';
 
 const DoctorDashboard: React.FC = () => {
@@ -27,6 +28,7 @@ const DoctorDashboard: React.FC = () => {
   const activePatients = patients.filter(p => p.status === 'active').length;
   const outbreakWards = wardData.filter(w => w.riskLevel === 'high').length;
   const pendingLabs = labResults.filter(l => l.status === 'pending').length;
+  const criticalAlerts = overuseAlerts.filter(a => a.severity === 'critical').length;
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
@@ -55,7 +57,7 @@ const DoctorDashboard: React.FC = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <StatCard
           title="Active Patients"
           value={activePatients}
@@ -77,7 +79,33 @@ const DoctorDashboard: React.FC = () => {
           color="yellow"
           trend={{ value: 5, isUp: false }}
         />
+        <StatCard
+          title="Drug Alerts"
+          value={criticalAlerts}
+          icon={AlertTriangle}
+          color="red"
+        />
       </div>
+
+      {/* Critical Alerts Banner */}
+      {criticalAlerts > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center">
+            <AlertTriangle className="w-5 h-5 text-red-600 mr-2" />
+            <div>
+              <h3 className="font-medium text-red-800">
+                {criticalAlerts} Critical Antibiotic Alert{criticalAlerts > 1 ? 's' : ''} Require Attention
+              </h3>
+              <p className="text-sm text-red-700">
+                Ineffective drugs or overuse detected. Review antibiotic tracking module for details.
+              </p>
+            </div>
+            <button className="ml-auto bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+              Review Alerts
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Charts */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">

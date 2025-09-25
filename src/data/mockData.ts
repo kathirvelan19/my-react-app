@@ -382,6 +382,111 @@ export const sepsisRiskPrediction = [
   { day: 'Day 7', risk: 38 }
 ];
 
+export const resistanceTrendData = [
+  { month: 'Aug 2024', Vancomycin: 8, Ciprofloxacin: 35, Ceftriaxone: 22, Meropenem: 5, Linezolid: 3 },
+  { month: 'Sep 2024', Vancomycin: 10, Ciprofloxacin: 38, Ceftriaxone: 25, Meropenem: 6, Linezolid: 3 },
+  { month: 'Oct 2024', Vancomycin: 12, Ciprofloxacin: 42, Ceftriaxone: 28, Meropenem: 8, Linezolid: 4 },
+  { month: 'Nov 2024', Vancomycin: 15, Ciprofloxacin: 45, Ceftriaxone: 30, Meropenem: 10, Linezolid: 5 },
+  { month: 'Dec 2024', Vancomycin: 18, Ciprofloxacin: 48, Ceftriaxone: 33, Meropenem: 12, Linezolid: 6 },
+  { month: 'Jan 2025', Vancomycin: 20, Ciprofloxacin: 52, Ceftriaxone: 35, Meropenem: 15, Linezolid: 7 }
+];
+
+export const overuseAlerts = [
+  {
+    id: 'OA001',
+    type: 'overuse',
+    antibiotic: 'Ciprofloxacin',
+    patientId: 'P002',
+    patientName: 'Vikram Choudhary',
+    duration: 21,
+    recommendedDuration: 7,
+    severity: 'high',
+    message: 'Ciprofloxacin prescribed for 21 days - exceeds recommended 7-day duration for UTI',
+    recommendation: 'Consider de-escalation or switch to targeted therapy',
+    timestamp: '2025-01-15T09:00:00Z'
+  },
+  {
+    id: 'OA002',
+    type: 'ineffective',
+    antibiotic: 'Ceftriaxone',
+    patientId: 'P003',
+    patientName: 'Meera Gupta',
+    resistanceRate: 78,
+    severity: 'critical',
+    message: 'Ceftriaxone shows 78% resistance rate for current infection type',
+    recommendation: 'Switch to Meropenem or Vancomycin based on culture results',
+    timestamp: '2025-01-15T08:30:00Z'
+  },
+  {
+    id: 'OA003',
+    type: 'overuse',
+    antibiotic: 'Vancomycin',
+    patientId: 'P001',
+    patientName: 'Ananya Singh',
+    duration: 18,
+    recommendedDuration: 14,
+    severity: 'medium',
+    message: 'Vancomycin duration exceeds standard 14-day protocol',
+    recommendation: 'Review culture results and consider discontinuation',
+    timestamp: '2025-01-15T07:45:00Z'
+  }
+];
+
+export const patientReminders = [
+  {
+    id: 'R001',
+    patientId: 'P001',
+    patientName: 'Ananya Singh',
+    type: 'medication',
+    title: 'Vancomycin Dose Due',
+    message: 'Your next Vancomycin dose is due at 2:00 PM today',
+    dueTime: '2025-01-15T14:00:00Z',
+    status: 'pending',
+    priority: 'high'
+  },
+  {
+    id: 'R002',
+    patientId: 'P002',
+    patientName: 'Vikram Choudhary',
+    type: 'lab_visit',
+    title: 'Follow-up Lab Test',
+    message: 'Urine culture follow-up scheduled for tomorrow at 9:00 AM',
+    dueTime: '2025-01-16T09:00:00Z',
+    status: 'pending',
+    priority: 'medium'
+  },
+  {
+    id: 'R003',
+    patientId: 'P003',
+    patientName: 'Meera Gupta',
+    type: 'checkup',
+    title: 'Doctor Consultation',
+    message: 'Follow-up appointment with Dr. Patel scheduled for Jan 17th',
+    dueTime: '2025-01-17T10:30:00Z',
+    status: 'pending',
+    priority: 'high'
+  },
+  {
+    id: 'R004',
+    patientId: 'P004',
+    patientName: 'Sanjay Verma',
+    type: 'medication',
+    title: 'Medication Adherence Check',
+    message: 'Please confirm you took your morning medication',
+    dueTime: '2025-01-15T12:00:00Z',
+    status: 'completed',
+    priority: 'medium'
+  }
+];
+
+export const adherenceData = [
+  { patient: 'Ananya Singh', adherence: 95, missedDoses: 2, totalDoses: 40 },
+  { patient: 'Vikram Choudhary', adherence: 88, missedDoses: 3, totalDoses: 25 },
+  { patient: 'Meera Gupta', adherence: 92, missedDoses: 2, totalDoses: 25 },
+  { patient: 'Sanjay Verma', adherence: 100, missedDoses: 0, totalDoses: 20 },
+  { patient: 'Kavita Nair', adherence: 85, missedDoses: 4, totalDoses: 27 }
+];
+
 export const patientMessages = [
   {
     id: '1',

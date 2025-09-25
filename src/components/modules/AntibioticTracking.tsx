@@ -1,8 +1,8 @@
 import React from 'react';
 import { useApp } from '../../contexts/AppContext';
-import { PieChart } from '../shared/SimpleChart';
-import { AlertTriangle, Clock, CheckCircle, Pill } from 'lucide-react';
-import { antibioticLogs, antibioticUsageData } from '../../data/mockData';
+import { PieChart, LineChart } from '../shared/SimpleChart';
+import { AlertTriangle, Clock, CheckCircle, Pill, TrendingUp, Shield } from 'lucide-react';
+import { antibioticLogs, antibioticUsageData, overuseAlerts, resistanceTrendData } from '../../data/mockData';
 
 const AntibioticTracking: React.FC = () => {
   const { auditLog } = useApp();
@@ -22,68 +22,204 @@ const AntibioticTracking: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+      {/* Critical Overuse & Ineffectiveness Alerts */}
+      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div className="flex items-center mb-4">
+          <Shield className="w-5 h-5 text-red-600 mr-2" />
+          <h3 className="text-lg font-semibold text-gray-900">
+            Critical Alerts - Overuse & Ineffectiveness
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+          {overuseAlerts.map((alert) => (
+            <div 
+              key={alert.id}
+              className={`p-4 rounded-lg border-l-4 ${
+                alert.severity === 'critical' 
+                  ? 'bg-red-50 border-red-500' 
+                  : alert.severity === 'high'
+                  ? 'bg-orange-50 border-orange-500'
+                  : 'bg-yellow-50 border-yellow-500'
+              }`}
+            >
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center">
+                  {alert.type === 'overuse' ? (
+                    <Clock className={`w-5 h-5 mr-2 ${
+                      alert.severity === 'critical' ? 'text-red-600' :
+                      alert.severity === 'high' ? 'text-orange-600' : 'text-yellow-600'
+                    }`} />
+                  ) : (
+                    <AlertTriangle className={`w-5 h-5 mr-2 ${
+                      alert.severity === 'critical' ? 'text-red-600' :
+                      alert.severity === 'high' ? 'text-orange-600' : 'text-yellow-600'
+                    }`} />
+                  )}
+                  <span className="font-medium text-gray-900 text-sm">
+                    {alert.type === 'overuse' ? 'OVERUSE ALERT' : 'INEFFECTIVE DRUG'}
+                  </span>
+                </div>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  alert.severity === 'critical' ? 'bg-red-100 text-red-800' :
+                  alert.severity === 'high' ? 'bg-orange-100 text-orange-800' :
+                  'bg-yellow-100 text-yellow-800'
+                }`}>
+                  {alert.severity.toUpperCase()}
+                </span>
+              </div>
+              
+              <div className="mb-3">
+                <div className="font-medium text-gray-900">{alert.patientName}</div>
+                <div className="text-sm text-gray-600">{alert.antibiotic}</div>
+                {alert.type === 'overuse' && (
+                  <div className="text-sm text-gray-600">
+                    Duration: {alert.duration} days (recommended: {alert.recommendedDuration} days)
+                  </div>
+                )}
+                {alert.type === 'ineffective' && (
+                  <div className="text-sm text-gray-600">
+                    Resistance Rate: {alert.resistanceRate}%
+                  </div>
+                )}
+              </div>
+              
+              <div className="text-sm text-gray-700 mb-3">{alert.message}</div>
+              
+              <div className="bg-white p-2 rounded border text-xs">
+                <div className="font-medium text-gray-900 mb-1">💡 Recommendation:</div>
+                <div className="text-gray-700">{alert.recommendation}</div>
+              </div>
+              
+              <div className="mt-2 text-xs text-gray-500">
+                {new Date(alert.timestamp).toLocaleString()}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
         {/* Antibiotic Usage Pie Chart */}
-        <div className="xl:col-span-1 bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-lg shadow-sm p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Antibiotic Usage This Month
           </h3>
           <PieChart data={antibioticUsageData} width={350} height={350} />
         </div>
 
-        {/* Alert Summary */}
-        <div className="xl:col-span-2 bg-white rounded-lg shadow-sm p-6">
+        {/* Resistance Trend Analytics */}
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center">
+              <TrendingUp className="w-5 h-5 text-purple-600 mr-2" />
+              <h3 className="text-lg font-semibold text-gray-900">
+                Resistance Trend Analytics (6 Months)
+              </h3>
+            </div>
+            <select className="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+              <option>All Antibiotics</option>
+              <option>Ciprofloxacin</option>
+              <option>Vancomycin</option>
+              <option>Ceftriaxone</option>
+            </select>
+          </div>
+          <LineChart
+            data={resistanceTrendData}
+            xKey="month"
+            yKeys={['Ciprofloxacin', 'Ceftriaxone', 'Vancomycin']}
+            colors={['#dc2626', '#f59e0b', '#7c3aed']}
+            width={500}
+            height={250}
+          />
+          <div className="mt-4 p-3 bg-red-50 rounded border border-red-200">
+            <div className="flex items-center text-red-800">
+              <AlertTriangle className="w-4 h-4 mr-2" />
+              <span className="font-medium">Trend Alert</span>
+            </div>
+            <p className="text-sm text-red-700 mt-1">
+              Ciprofloxacin resistance increased 48% over 6 months. Consider alternative first-line treatments.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+        {/* Quick Drug Selection Helper */}
+        <div className="bg-white rounded-lg shadow-sm p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            Resistance Alerts & Warnings
+            Quick Drug Selection Helper
+          </h3>
+          <div className="space-y-3">
+            <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-medium text-gray-900">UTI Treatment</div>
+                  <div className="text-sm text-gray-600">E. coli suspected</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-green-600">Recommended: Nitrofurantoin</div>
+                  <div className="text-xs text-gray-500">85% effective, low resistance</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-medium text-gray-900">MRSA Infection</div>
+                  <div className="text-sm text-gray-600">Blood culture positive</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-yellow-600">Caution: Vancomycin</div>
+                  <div className="text-xs text-gray-500">Monitor levels closely</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-3 bg-red-50 rounded-lg border border-red-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-medium text-gray-900">Pneumonia</div>
+                  <div className="text-sm text-gray-600">Community-acquired</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-red-600">Avoid: Ciprofloxacin</div>
+                  <div className="text-xs text-gray-500">52% resistance rate</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Treatment Failure Prevention */}
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            Treatment Failure Prevention
           </h3>
           <div className="space-y-4">
-            {antibioticLogs
-              .filter(log => log.resistanceAlert)
-              .map((log) => (
-                <div 
-                  key={log.id}
-                  className={`p-4 rounded-lg border-l-4 ${
-                    log.alertLevel === 'high' 
-                      ? 'bg-red-50 border-red-500' 
-                      : log.alertLevel === 'medium'
-                      ? 'bg-yellow-50 border-yellow-500'
-                      : 'bg-green-50 border-green-500'
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start">
-                      <AlertTriangle className={`w-5 h-5 mr-3 mt-1 ${
-                        log.alertLevel === 'high' 
-                          ? 'text-red-600' 
-                          : log.alertLevel === 'medium'
-                          ? 'text-yellow-600'
-                          : 'text-green-600'
-                      }`} />
-                      <div>
-                        <div className="font-medium text-gray-900">
-                          Resistance Alert - {log.patientName}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          {log.antibiotic} {log.dosage} {log.route} - {log.alertLevel} risk
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          Duration: {new Date(log.startDate).toLocaleDateString()} to {new Date(log.endDate).toLocaleDateString()}
-                        </div>
-                      </div>
-                    </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      log.alertLevel === 'high' 
-                        ? 'bg-red-100 text-red-800' 
-                        : log.alertLevel === 'medium'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-green-100 text-green-800'
-                    }`}>
-                      {log.alertLevel.toUpperCase()}
-                    </span>
-                  </div>
-                </div>
-              ))
-            }
+            <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+              <div>
+                <div className="font-medium text-gray-900">Success Rate This Month</div>
+                <div className="text-sm text-gray-600">First-line antibiotic treatments</div>
+              </div>
+              <div className="text-2xl font-bold text-blue-600">87%</div>
+            </div>
+            
+            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+              <div>
+                <div className="font-medium text-gray-900">Avoided Failures</div>
+                <div className="text-sm text-gray-600">Due to resistance analytics</div>
+              </div>
+              <div className="text-2xl font-bold text-green-600">23</div>
+            </div>
+            
+            <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+              <div>
+                <div className="font-medium text-gray-900">Time Saved</div>
+                <div className="text-sm text-gray-600">Faster drug selection</div>
+              </div>
+              <div className="text-2xl font-bold text-purple-600">4.2h</div>
+            </div>
           </div>
         </div>
       </div>
