@@ -149,7 +149,7 @@ const PatientsList: React.FC = () => {
               <div className="text-2xl font-bold text-red-600">
                 {adherenceData.filter(p => p.adherence < 85).length}
               </div>
-              <div className="text-sm text-gray-600">Poor Adherence (<85%)</div>
+              <div className="text-sm text-gray-600">Poor Adherence (85%)</div>
             </div>
           </div>
         </div>
